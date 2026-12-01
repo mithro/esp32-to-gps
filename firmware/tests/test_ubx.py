@@ -7,6 +7,7 @@ against an independent implementation of the u-blox interface description.
 from __future__ import annotations
 
 import io
+import struct
 
 import pytest
 from pyubx2 import SET, UBX_PROTOCOL, UBXMessage, UBXReader
@@ -188,9 +189,25 @@ def test_mon_hw(ffi, lib, state):
     assert (state.noise, state.antenna, state.jamming, state.rf_valid) == (82, lib.GNSS_ANT_OK, 17, True)
 
 
+def mon_rf(*blocks: dict) -> UBXMessage:
+    """MON-RF with the 24-byte RF blocks of the M8/M10 interface descriptions.
+
+    Since 1.4.1 pyubx2 picks between this layout and the F9R HPS 1.30 one
+    (20-byte blocks) from the payload length, so it can no longer build
+    MON-RF from keywords. The payload is packed here and pyubx2's parser
+    checks it decodes to the same fields."""
+    payload = struct.pack("<BBBB", 0, len(blocks), 0, 0)
+    for b in blocks:
+        payload += struct.pack("<BBBBIIHHBbBbB3x", b["blockId"], b["jammingState"], b["antStatus"], b["antPower"],
+                               0, 0, b["noisePerMS"], b["agcCnt"], b["jamInd"], 0, 0, 0, 0)
+    msg = UBXReader.parse(UBXMessage("MON", "MON-RF", 0, payload=payload).serialize())
+    for i, b in enumerate(blocks, 1):
+        assert {k: getattr(msg, f"{k}_{i:02d}") for k in b} == b
+    return msg
+
+
 def test_mon_rf(ffi, lib, state):
-    msg = UBXMessage("MON", "MON-RF", 0, version=0, nBlocks=1,
-                     blockId_01=0, jammingState_01=1, antStatus_01=4, antPower_01=0, noisePerMS_01=95, agcCnt_01=4000, jamInd_01=9)
+    msg = mon_rf(dict(blockId=0, jammingState=1, antStatus=4, antPower=0, noisePerMS=95, agcCnt=4000, jamInd=9))
     assert parse(ffi, lib, state, msg) == lib.GNSS_UBX_MON_RF
     assert (state.noise, state.antenna, state.jamming) == (95, lib.GNSS_ANT_OPEN, 9)
 
