@@ -32,7 +32,7 @@ import sys
 
 TASMOTA_REPO = "https://github.com/mithro/Tasmota.git"
 TASMOTA_BRANCH = "esp32-to-gps"
-TASMOTA_SHA = "5698730e9ccbcc397c5cdae59ca6520848e43b84"  # branch esp32-to-gps
+TASMOTA_SHA = "ca6247646ccfe2e7c2b0db3dfe60fb0f2a5c429f"  # branch esp32-to-gps
 ENV = "tasmota32c3-gps"
 PIOARDUINO = "pioarduino==6.2.0"  # the PlatformIO fork upstream Tasmota CI builds with
 
