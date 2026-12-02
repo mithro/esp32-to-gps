@@ -18,7 +18,7 @@ firmware's `build-info-tasmota32c3-gps.json`, and the outcome of every step.
    check V+ is fed from 3V3, never 5V.
 4. Put the antenna where it sees the sky. On the rpiz-gps bench one antenna
    feeds all three nodes through a splitter and the GT-U7 powers it; see
-   [Current bench](HWTEST-RESULTS.md#current-bench-since-2026-11-22).
+   [Current bench](HWTEST-RESULTS.md#current-bench-as-of-2026-11-22).
 
 ## Flash and set up the ESP32
 

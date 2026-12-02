@@ -2,7 +2,7 @@
 
 Results of [the bench runbook](bench-runbook.md), newest first.
 
-## Current bench (since 2026-11-22)
+## Current bench (as of 2026-11-22)
 
 All three test nodes (`esp32-gps-max-m10s`, `esp32-gps-gt-u7` and
 `esp32-gps-lc29h`) are on rpiz-gps and share **one antenna through an RF signal
@@ -21,9 +21,9 @@ the antenna is swapped.
 
 | Date | Receiver | Firmware (fork SHA) | Steps passed | Notes |
 |---|---|---|---|---|
-| 2026-11-22 | u-blox M10 (MAX-M10S), `esp32-gps-max-m10s`, 10.1.90.75 | `e43b15c`, no IPv6 | none; step 5 partial (3D fix only, `HAcc` not usable) | shared L5 antenna via the splitter (see above). 3D fix, 16 satellites used, about 17.5 h after power-up; `HAcc` / `VAcc` read 0.000 and speed 2.5 m/s while static, so its accuracy fields are not trusted yet |
-| 2026-11-22 | u-blox 7 (GT-U7), `esp32-gps-gt-u7`, 10.1.90.76 | `e43b15c`, no IPv6 | none; step 5 partial (3D fix only) | shared L5 antenna, powering it. 3D fix, 8 satellites, `HAcc` 6.0 m |
-| 2026-11-22 | Quectel LC29H(AA), `esp32-gps-lc29h`, 10.1.90.77 | `e43b15c`, no IPv6 | none; step 5 partial (3D fix only) | shared L5 antenna. 3D fix, 22 satellites, `HAcc` 9.7 m |
+| 2026-11-22 | u-blox M10 (MAX-M10S), `esp32-gps-max-m10s`, 10.1.90.75 | `e43b15c`, no IPv6 | none recorded; step 5 partial (3D fix only, `HAcc` not usable) | shared L5 antenna via the splitter (see above). 3D fix, 16 satellites used, about 17.5 h after power-up; `HAcc` / `VAcc` read 0.000 and speed 2.5 m/s while static, so its accuracy fields are not trusted yet |
+| 2026-11-22 | u-blox 7 (GT-U7), `esp32-gps-gt-u7`, 10.1.90.76 | `e43b15c`, no IPv6 | none recorded; step 5 partial (3D fix only) | shared L5 antenna, powering it. 3D fix, 8 satellites, `HAcc` 6.0 m |
+| 2026-11-22 | Quectel LC29H(AA), `esp32-gps-lc29h`, 10.1.90.77 | `e43b15c`, no IPv6 | none recorded; step 5 partial (3D fix only) | shared L5 antenna. 3D fix, 22 satellites, `HAcc` 9.7 m |
 
 "3D fix only": step 5 also asks for a position right for the bench, and these
 rows record no check against the bench's known location. On 2026-11-22 the
