@@ -75,6 +75,19 @@ A fourth fault turned up later, on 2026-11-22:
   USB console answers; HTTP commands still take 0.13-0.32 s with nothing
   reading the port; the LC29H kept its 3D fix, corrections and PPS.
 
+A fifth, found on 2026-12-01 by a code review of that fix:
+
+* **Console replies were cut short even with a host reading them**: fork
+  `4e5c0ac`'s TX timeout of 0 made arduino-esp32 3.3.12's `HWCDC::write()`
+  drop whatever did not fit its 256-byte ring, and `HWCDC::flush()`, called
+  after every console command, empty the ring. `Status 0` typed at the
+  MAX-M10S's console came back whole 0 times in 12, and at the GT-U7's 0 in
+  20. mithro/Tasmota#4 sets the timeout to 1 ms and skips that `flush()`.
+  Measured on the MAX-M10S on 2026-12-02 (fork tree `361b192`, the same code
+  as the pinned `ca62476`): 20 of 20 whole; HTTP `Status 1` median 0.127 s,
+  max 0.422 s with nothing reading the port, against 0.105 s / 0.199 s on the
+  GT-U7 at timeout 0.
+
 The nodes were then upgraded over the air (Tasmota `Upgrade`, served from
 another host on the iot VLAN), which keeps their settings. Still to do then:
 satellites, a fix, time and PPS (steps 4-7), and whether the receivers use the
