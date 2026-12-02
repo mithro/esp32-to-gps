@@ -11,8 +11,8 @@ antenna, so the antenna, and with it every receiver's signal, depends on the
 GT-U7 node being powered.
 
 The antenna is **an L5-only antenna** for now. The u-blox 7 (GT-U7) and the
-u-blox M10 (MAX-M10S) are L1-only receivers, and the LC29H(AA) tracks L1 as
-well as L5. L1 presumably reaches them by leaking through the antenna outside
+u-blox M10 (MAX-M10S) are single-band L1 receivers (u-blox's u-blox 7 and
+MAX-M10S data sheets), and the LC29H(AA) tracks L1 as well as L5. L1 presumably reaches them by leaking through the antenna outside
 its L5 band, which would be how the L1-only receivers still get the fixes
 below. Expect satellite counts, C/N0 and accuracy to improve once the antenna
 is replaced with a better one (planned for early December 2026), and do
@@ -59,8 +59,9 @@ and measured on these nodes:
   against 1 of 6, 3 of 10 and 2 of 4 before.
 
 The nodes were then upgraded over the air (Tasmota `Upgrade`, served from
-another host on the iot VLAN), which keeps their settings. Still to do then: a
-fix and PPS (steps 4-7), and whether the receivers use the corrections (step 9).
+another host on the iot VLAN), which keeps their settings. Still to do then:
+satellites, a fix, time and PPS (steps 4-7), and whether the receivers use the
+corrections (step 9).
 With the shared antenna, by 2026-11-22, all three had a 3D fix (part of step
 5); the rest of step 5 and steps 4, 6, 7 and 9 are still to do.
 
