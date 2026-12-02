@@ -6,7 +6,7 @@ Results of [the bench runbook](bench-runbook.md), newest first.
 
 All three test nodes (`esp32-gps-max-m10s`, `esp32-gps-gt-u7` and
 `esp32-gps-lc29h`) are on rpiz-gps and share **one antenna through an RF signal
-splitter**. Only the **GT-U7 supplies the DC bias** that powers the active
+splitter**. The **GT-U7 supplies the DC bias** that powers the active
 antenna, so the antenna, and with it all three receivers, depends on the GT-U7
 node being powered.
 
@@ -15,18 +15,18 @@ u-blox M10 (MAX-M10S) are L1-only receivers, and the LC29H(AA) tracks L1 as
 well as L5. L1 presumably reaches them by leaking through the antenna outside
 its L5 band, which would be how the L1-only receivers still get the fixes
 below. Expect satellite counts, C/N0 and accuracy to improve once the antenna
-is replaced with a proper L1/L5 one (planned for early December 2026), and do
+is replaced with a better one (planned for early December 2026), and do
 not compare the receivers with each other until then. Update this section when
 the antenna is swapped.
 
 | Date | Receiver | Firmware (fork SHA) | Steps passed | Notes |
 |---|---|---|---|---|
-| 2026-11-22 | u-blox M10 (MAX-M10S), `esp32-gps-max-m10s`, 10.1.90.75 | `e43b15c`, no IPv6 | 5 (fix only; `hAcc` not usable) | shared L5 antenna via the splitter (see above). 3D fix, 16 satellites used, about 17.5 h after power-up; `hAcc` / `vAcc` read 0.000 and speed 2.5 m/s while static, so its accuracy fields are not trusted yet |
-| 2026-11-22 | u-blox 7 (GT-U7), `esp32-gps-gt-u7`, 10.1.90.76 | `e43b15c`, no IPv6 | 5 (fix only) | shared L5 antenna, powering it. 3D fix, 8 satellites, hAcc 6.0 m |
-| 2026-11-22 | Quectel LC29H(AA), `esp32-gps-lc29h`, 10.1.90.77 | `e43b15c`, no IPv6 | 5 (fix only) | shared L5 antenna. 3D fix, 22 satellites, hAcc 9.7 m |
+| 2026-11-22 | u-blox M10 (MAX-M10S), `esp32-gps-max-m10s`, 10.1.90.75 | `e43b15c`, no IPv6 | none; step 5 partial (3D fix only, `HAcc` not usable) | shared L5 antenna via the splitter (see above). 3D fix, 16 satellites used, about 17.5 h after power-up; `HAcc` / `VAcc` read 0.000 and speed 2.5 m/s while static, so its accuracy fields are not trusted yet |
+| 2026-11-22 | u-blox 7 (GT-U7), `esp32-gps-gt-u7`, 10.1.90.76 | `e43b15c`, no IPv6 | none; step 5 partial (3D fix only) | shared L5 antenna, powering it. 3D fix, 8 satellites, `HAcc` 6.0 m |
+| 2026-11-22 | Quectel LC29H(AA), `esp32-gps-lc29h`, 10.1.90.77 | `e43b15c`, no IPv6 | none; step 5 partial (3D fix only) | shared L5 antenna. 3D fix, 22 satellites, `HAcc` 9.7 m |
 
-"Fix only" means a 3D fix was seen; these rows record no check of the position
-against the bench's known location, which step 5 also asks for. On 2026-11-22 the
+"3D fix only": step 5 also asks for a position right for the bench, and these
+rows record no check against the bench's known location. On 2026-11-22 the
 three positions agreed with each other to within about 15 m.
 
 ## Earlier (2026-10, before the shared antenna)
@@ -61,9 +61,9 @@ and measured on these nodes:
 
 The nodes were then upgraded over the air (Tasmota `Upgrade`, served from
 another host on the iot VLAN), which keeps their settings. Still to do then: a
-fix (steps 4-7), whether the receivers use the corrections (step 9), and PPS.
-A position fix (step 5) came with the shared antenna on 2026-11-22; steps 4, 6,
-7 and 9 are still to do.
+fix and PPS (steps 4-7), and whether the receivers use the corrections (step 9).
+With the shared antenna, by 2026-11-22, all three had a 3D fix (part of step
+5); the rest of step 5 and steps 4, 6, 7 and 9 are still to do.
 
 On 2026-10-17, after 8 days 20 hours up, all three were still on WiFi and MQTT
 with corrections streaming (ADDE_RTCM3 1.87 GB and 5.6 million frames to each of
@@ -72,7 +72,7 @@ had a fix: the M10 had 57 satellites and the GT-U7 46 in view, the LC29H none,
 and no satellite on any of them had a signal strength (`CNo` null), so none was
 being tracked. The in-view counts come from almanac predictions, so the antennas
 most likely do not see the sky. The next step then was to move the antennas to a
-window or outside; on 2026-11-22 the nodes moved to the shared antenna described
+window or outside; by 2026-11-22 the nodes were on the shared antenna described
 above.
 
 The first flash, 2026-10-08: all three on rpiz-gps, flashed over USB with the
