@@ -7,8 +7,8 @@ Results of [the bench runbook](bench-runbook.md), newest first.
 All three test nodes (`esp32-gps-max-m10s`, `esp32-gps-gt-u7` and
 `esp32-gps-lc29h`) are on rpiz-gps and share **one antenna through an RF signal
 splitter**. The **GT-U7 supplies the DC bias** that powers the active
-antenna, so the antenna, and with it all three receivers, depends on the GT-U7
-node being powered.
+antenna, so the antenna, and with it every receiver's signal, depends on the
+GT-U7 node being powered.
 
 The antenna is **an L5-only antenna** for now. The u-blox 7 (GT-U7) and the
 u-blox M10 (MAX-M10S) are L1-only receivers, and the LC29H(AA) tracks L1 as
@@ -26,8 +26,7 @@ the antenna is swapped.
 | 2026-11-22 | Quectel LC29H(AA), `esp32-gps-lc29h`, 10.1.90.77 | `e43b15c`, no IPv6 | none recorded; step 5 partial (3D fix only) | shared L5 antenna. 3D fix, 22 satellites, `HAcc` 9.7 m |
 
 "3D fix only": step 5 also asks for a position right for the bench, and these
-rows record no check against the bench's known location. On 2026-11-22 the
-three positions agreed with each other to within about 15 m.
+rows record no check against the bench's known location.
 
 ## Earlier (2026-10, before the shared antenna)
 
