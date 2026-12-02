@@ -28,6 +28,36 @@ the antenna is swapped.
 "3D fix only": step 5 also asks for a position right for the bench, and these
 rows record no check against the bench's known location.
 
+## USB console faults (2026-11-22 to 2026-12-02)
+
+Two more firmware faults, after the three found at bring-up (see below):
+
+* **The nodes vanished from USB after any real power-up** (found 2026-11-22,
+  [#10](https://github.com/mithro/esp32-to-gps/issues/10)): Tasmota waits only
+  250 ms at boot for a USB host, then tears the USB-Serial-JTAG console down
+  and leaves D+/D- driven low, so the node never enumerates until its next
+  reset. rpiz-gps's USB comes up about 6 s after a shared power-up and a hot
+  plug takes longer than 250 ms, so it always lost; it only worked on
+  2026-10-08 because esptool's reset keeps the USB link alive. Fork `b7681ad`
+  (mithro/Tasmota#3) keeps the USB console whatever happens at boot. Measured
+  on 2026-11-22 after an OTA `Upgrade` of all three: each enumerated on
+  rpiz-gps (`/dev/gps-gt-u7`, `/dev/gps-max-m10s`, `/dev/gps-lc29h`). The GT-U7
+  was then restarted with its hub port disabled, left 2 min 53 s with no host,
+  and enumerated within a second of the port coming back. `Status 1` over each
+  USB console answers; HTTP commands still take 0.13-0.32 s with nothing
+  reading the port; the LC29H kept its 3D fix, corrections and PPS.
+* **Console replies were cut short even with a host reading them** (found
+  2026-12-01 by a code review of that fix): fork `4e5c0ac`'s TX timeout of 0
+  made arduino-esp32 3.3.12's `HWCDC::write()` drop whatever did not fit its
+  256-byte ring, and `HWCDC::flush()`, called after every console command,
+  empty the ring. `Status 0` typed at the MAX-M10S's console came back whole 0
+  times in 12, and at the GT-U7's 0 in 20. mithro/Tasmota#4 sets the timeout
+  to 1 ms and skips that `flush()`. Measured on the MAX-M10S on 2026-12-02,
+  running #3 and #4 merged locally (the same code as the pinned `ca62476`; only
+  a comment differs): 20 of 20 whole; HTTP `Status 1` median 0.127 s, max
+  0.422 s with nothing reading the port, against 0.105 s / 0.199 s on the GT-U7
+  at timeout 0.
+
 ## Earlier (2026-10, before the shared antenna)
 
 | Date | Receiver | Firmware (fork SHA) | Steps passed | Notes |
@@ -47,6 +77,7 @@ and measured on these nodes:
   the nodes) and the main loop stalled for a minute at a time: with no host
   reading the USB console, arduino-esp32 3.3.12's `HWCDC::write()` waits up to
   2 s per write. Fork `4e5c0ac` sets its TX timeout to 0: 0.06-0.35 s after.
+  (Since replaced by 1 ms: see USB console faults above.)
 * **The LC29H set the clock to 2080-01-06**: its void RMCs carry a placeholder
   date that the NMEA parser took as valid. Fork `e43b15c` takes RMC's date only
   from a valid fix (host test added).
@@ -57,36 +88,6 @@ and measured on these nodes:
   (0.0.0.0) save4 0.0.0.0` on a failing boot). The nodes get no global IPv6
   there, so the build drops IPv6 (`-UUSE_IPV6`): 12 of 12 restarts kept DNS,
   against 1 of 6, 3 of 10 and 2 of 4 before.
-
-A fourth fault turned up later, on 2026-11-22:
-
-* **The nodes vanished from USB after any real power-up**
-  ([#10](https://github.com/mithro/esp32-to-gps/issues/10)): Tasmota waits only
-  250 ms at boot for a USB host, then tears the USB-Serial-JTAG console down
-  and leaves D+/D- driven low, so the node never enumerates until its next
-  reset. rpiz-gps's USB comes up about 6 s after a shared power-up and a hot
-  plug takes longer than 250 ms, so it always lost; it only worked on
-  2026-10-08 because esptool's reset keeps the USB link alive. Fork `b7681ad`
-  keeps the USB console whatever happens at boot. Measured on 2026-11-22
-  after an OTA `Upgrade` of all three: each enumerated on rpiz-gps
-  (`/dev/gps-gt-u7`, `/dev/gps-max-m10s`, `/dev/gps-lc29h`). The GT-U7 was
-  then restarted with its hub port disabled, left 2 min 53 s with no host,
-  and enumerated within a second of the port coming back. `Status 1` over each
-  USB console answers; HTTP commands still take 0.13-0.32 s with nothing
-  reading the port; the LC29H kept its 3D fix, corrections and PPS.
-
-A fifth, found on 2026-12-01 by a code review of that fix:
-
-* **Console replies were cut short even with a host reading them**: fork
-  `4e5c0ac`'s TX timeout of 0 made arduino-esp32 3.3.12's `HWCDC::write()`
-  drop whatever did not fit its 256-byte ring, and `HWCDC::flush()`, called
-  after every console command, empty the ring. `Status 0` typed at the
-  MAX-M10S's console came back whole 0 times in 12, and at the GT-U7's 0 in
-  20. mithro/Tasmota#4 sets the timeout to 1 ms and skips that `flush()`.
-  Measured on the MAX-M10S on 2026-12-02 (fork tree `361b192`, the same code
-  as the pinned `ca62476`): 20 of 20 whole; HTTP `Status 1` median 0.127 s,
-  max 0.422 s with nothing reading the port, against 0.105 s / 0.199 s on the
-  GT-U7 at timeout 0.
 
 The nodes were then upgraded over the air (Tasmota `Upgrade`, served from
 another host on the iot VLAN), which keeps their settings. Still to do then:
