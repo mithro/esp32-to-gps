@@ -35,6 +35,11 @@ TASMOTA_BRANCH = "esp32-to-gps"
 TASMOTA_SHA = "ca6247646ccfe2e7c2b0db3dfe60fb0f2a5c429f"  # branch esp32-to-gps
 ENV = "tasmota32c3-gps"
 PIOARDUINO = "pioarduino==6.2.0"  # the PlatformIO fork upstream Tasmota CI builds with
+# The platform makes its own venv and installs the newest Python packages into
+# it, pioarduino among them. pioarduino 6.2.1 (2026-12-08) stopped bringing in
+# colorama, which Tasmota's pio-tools import, so take nothing newer than the
+# last good build. uv reads this from the environment, in that venv too.
+EXCLUDE_NEWER = "2026-12-02T06:30:00Z"
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BUILD = os.path.join(HERE, "build")
@@ -119,6 +124,7 @@ def main() -> None:
     cmd = ["uv", "tool", "run", "--from", PIOARDUINO, "pio", "run", "-e", args.env]
     if args.jobs:
         cmd += ["-j", str(args.jobs)]
+    os.environ.setdefault("UV_EXCLUDE_NEWER", EXCLUDE_NEWER)
     run(cmd, cwd=tree)
     collect(tree, args.env, pinned)
 
