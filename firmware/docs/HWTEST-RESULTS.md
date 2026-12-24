@@ -2,28 +2,42 @@
 
 Results of [the bench runbook](bench-runbook.md), newest first.
 
-## Current bench (as of 2026-11-22)
+## Current bench (as of 2026-12-24)
 
-All three test nodes (`esp32-gps-max-m10s`, `esp32-gps-gt-u7` and
-`esp32-gps-lc29h`) are on rpiz-gps and share **one antenna through an RF signal
-splitter**. The **GT-U7 supplies the DC bias** that powers the active
-antenna, so the antenna, and with it every receiver's signal, depends on the
-GT-U7 node being powered.
+All three test nodes (`esp32-gps-lc29h`, `esp32-gps-max-m10s` and
+`esp32-gps-gt-u7`) are on rpiz-gps and share **one active helical antenna (L1,
+L2 and L5) through a 4-way splitter** (WGF-4-1100/1700-SMA, 1100 to 1700 MHz):
 
-The antenna is **an L5-only antenna** for now. The u-blox 7 (GT-U7) and the
-u-blox M10 (MAX-M10S) are single-band L1 receivers (u-blox's u-blox 7 and
-MAX-M10S data sheets), and the LC29H(AA) tracks L1 as well as L5. L1 presumably reaches them by leaking through the antenna outside
-its L5 band, which would be how the L1-only receivers still get the fixes
-below. Expect satellite counts, C/N0 and accuracy to improve once the antenna
-is replaced with a better one (planned for early December 2026), and do
-not compare the receivers with each other until then. Update this section when
-the antenna is swapped.
+![The ESP32 GPS bench](../../docs/images/bench-esp32.svg)
+
+* **RF1+DC: the LC29H**, which **supplies the DC bias** that powers the
+  antenna. The antenna, and with it every receiver's signal, depends on the
+  LC29H node being powered.
+* **RF2: the MAX-M10S.**
+* **RF3: the GT-U7.**
+
+The LC29H(AA) can use L1 and L5 from this antenna. The u-blox 7 (GT-U7) and
+the u-blox M10 (MAX-M10S) are single-band L1 receivers (u-blox's u-blox 7 and
+MAX-M10S data sheets). No results are recorded here with this antenna yet:
+the rows below are from the bench before it.
+
+**The LC29H's divider on R1 is not fitted** (found 2026-12-24), so GPIO4 has
+driven that pin at 3.3 V, above its 3.08 V maximum. That pin carries the
+commands, so the LC29H's open fault of 2026-10-08 below, no answer to
+`$PQTMVERNO`, may be related; nothing has shown that it is.
+
+### Until 2026-12-24
+
+The shared antenna was an active GPS puck (HQXHQ), and the GT-U7 powered it
+from RF1+DC, with the LC29H on RF3. This page used to call that antenna
+L5-only. Its listing says L1 only (1575.42 MHz), which is also what the two
+single-band receivers' fixes below suggest.
 
 | Date | Receiver | Firmware (fork SHA) | Steps passed | Notes |
 |---|---|---|---|---|
-| 2026-11-22 | u-blox M10 (MAX-M10S), `esp32-gps-max-m10s`, 10.1.90.75 | `e43b15c`, no IPv6 | none recorded; step 5 partial (3D fix only, `HAcc` not usable) | shared L5 antenna via the splitter (see above). 3D fix, 16 satellites used, about 17.5 h after power-up; `HAcc` / `VAcc` read 0.000 and speed 2.5 m/s while static, so its accuracy fields are not trusted yet |
-| 2026-11-22 | u-blox 7 (GT-U7), `esp32-gps-gt-u7`, 10.1.90.76 | `e43b15c`, no IPv6 | none recorded; step 5 partial (3D fix only) | shared L5 antenna, powering it. 3D fix, 8 satellites, `HAcc` 6.0 m |
-| 2026-11-22 | Quectel LC29H(AA), `esp32-gps-lc29h`, 10.1.90.77 | `e43b15c`, no IPv6 | none recorded; step 5 partial (3D fix only) | shared L5 antenna. 3D fix, 22 satellites, `HAcc` 9.7 m |
+| 2026-11-22 | u-blox M10 (MAX-M10S), `esp32-gps-max-m10s`, 10.1.90.75 | `e43b15c`, no IPv6 | none recorded; step 5 partial (3D fix only, `HAcc` not usable) | shared puck antenna via the splitter (see above). 3D fix, 16 satellites used, about 17.5 h after power-up; `HAcc` / `VAcc` read 0.000 and speed 2.5 m/s while static, so its accuracy fields are not trusted yet |
+| 2026-11-22 | u-blox 7 (GT-U7), `esp32-gps-gt-u7`, 10.1.90.76 | `e43b15c`, no IPv6 | none recorded; step 5 partial (3D fix only) | shared puck antenna, powering it. 3D fix, 8 satellites, `HAcc` 6.0 m |
+| 2026-11-22 | Quectel LC29H(AA), `esp32-gps-lc29h`, 10.1.90.77 | `e43b15c`, no IPv6 | none recorded; step 5 partial (3D fix only) | shared puck antenna. 3D fix, 22 satellites, `HAcc` 9.7 m |
 
 "3D fix only": step 5 also asks for a position right for the bench, and these
 rows record no check against the bench's known location.

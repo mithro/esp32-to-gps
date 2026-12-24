@@ -69,6 +69,30 @@ def simplify(pts: list[Pt]) -> list[Pt]:
     return out
 
 
+def tangle(routes: dict[str, list[Pt]]) -> tuple[int, int]:
+    """(clashes, crossings) between the wires: a clash is two of them running
+    side by side closer than MIN_GAP."""
+    segs = {k: list(zip(v, v[1:])) for k, v in routes.items()}
+    clash = cross = 0
+    for a, b in itertools.combinations(segs, 2):
+        for (ax0, ay0), (ax1, ay1) in segs[a]:
+            for (bx0, by0), (bx1, by1) in segs[b]:
+                ah, bh = abs(ay0 - ay1) < 1e-6, abs(by0 - by1) < 1e-6
+                if ah == bh:  # parallel: too close and side by side?
+                    if ah:
+                        sep, lo, hi = abs(ay0 - by0), max(min(ax0, ax1), min(bx0, bx1)), min(max(ax0, ax1), max(bx0, bx1))
+                    else:
+                        sep, lo, hi = abs(ax0 - bx0), max(min(ay0, ay1), min(by0, by1)), min(max(ay0, ay1), max(by0, by1))
+                    if sep < MIN_GAP and hi - lo > 0.3:
+                        clash += 1
+                    continue
+                # one of each: h is the horizontal one, v the vertical one
+                (hx0, hy, hx1, _), (vx, vy0, _, vy1) = ((ax0, ay0, ax1, ay1), (bx0, by0, bx1, by1)) if ah else ((bx0, by0, bx1, by1), (ax0, ay0, ax1, ay1))
+                if min(hx0, hx1) - 1e-6 <= vx <= max(hx0, hx1) + 1e-6 and min(vy0, vy1) - 1e-6 <= hy <= max(vy0, vy1) + 1e-6:
+                    cross += 1
+    return clash, cross
+
+
 class Layout:
     """Where one module's block sits and how its wires run, in the SuperMini's
     frame (mm from the SuperMini's top-left corner)."""
@@ -107,23 +131,7 @@ class Layout:
     def cost(self) -> tuple[int, int, int, float]:
         """(clashes, crossings, kinks, total length)."""
         segs = {k: list(zip(v, v[1:])) for k, v in self.routes.items()}
-        clash = cross = 0
-        for a, b in itertools.combinations(segs, 2):
-            for (ax0, ay0), (ax1, ay1) in segs[a]:
-                for (bx0, by0), (bx1, by1) in segs[b]:
-                    ah, bh = abs(ay0 - ay1) < 1e-6, abs(by0 - by1) < 1e-6
-                    if ah == bh:  # parallel: too close and side by side?
-                        if ah:
-                            sep, lo, hi = abs(ay0 - by0), max(min(ax0, ax1), min(bx0, bx1)), min(max(ax0, ax1), max(bx0, bx1))
-                        else:
-                            sep, lo, hi = abs(ax0 - bx0), max(min(ay0, ay1), min(by0, by1)), min(max(ay0, ay1), max(by0, by1))
-                        if sep < MIN_GAP and hi - lo > 0.3:
-                            clash += 1
-                        continue
-                    # one of each: h is the horizontal one, v the vertical one
-                    (hx0, hy, hx1, _), (vx, vy0, _, vy1) = ((ax0, ay0, ax1, ay1), (bx0, by0, bx1, by1)) if ah else ((bx0, by0, bx1, by1), (ax0, ay0, ax1, ay1))
-                    if min(hx0, hx1) - 1e-6 <= vx <= max(hx0, hx1) + 1e-6 and min(vy0, vy1) - 1e-6 <= hy <= max(vy0, vy1) + 1e-6:
-                        cross += 1
+        clash, cross = tangle(self.routes)
         # A wire across a mounting hole hides the hole: as bad as two wires touching.
         for s in segs.values():
             for (x0, y0), (x1, y1) in s:

@@ -18,7 +18,7 @@ jobs:
       - name: Regenerate every drawing
         run: |
           export PATH="$HOME/.local/bin:$PATH"
-          for s in draw_pinout draw_wiring; do uv run scripts/$s.py; done
+          for s in draw_pinout draw_wiring draw_bench; do uv run scripts/$s.py; done
 
       # The scripts are deterministic, so the committed SVGs must match.
       - name: Committed drawings are up to date
