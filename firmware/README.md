@@ -60,6 +60,32 @@ in `firmware/dist/`. To build a local checkout of the fork instead:
 TASMOTA_DIR=~/github/mithro/Tasmota/.worktrees/esp32-to-gps uv run firmware/build.py
 ```
 
+### Pinned Python packages
+
+`build.py` runs `pioarduino==6.2.0`. Its `EXCLUDE_NEWER` stops the build from
+installing any Python package newer than 2026-12-02, the last good build. A
+`UV_EXCLUDE_NEWER` already set in your environment wins.
+
+The pin is needed because the ESP32 platform makes its own environment in
+`~/.platformio/penv` and installs the newest pioarduino there. From 6.2.1
+(2026-12-08) pioarduino no longer brings in `colorama`, which Tasmota's
+`pio-tools` import, and the build stops with `No module named 'colorama'`.
+
+If a build on your machine stops that way, delete `~/.platformio/penv` and
+build again: the platform keeps a newer pioarduino it finds there, whoever
+installed it. (With `PLATFORMIO_CORE_DIR` set, `penv` is in that directory.)
+
+To lift the pin, wait until the fork's `pio-tools` no longer need `colorama`
+or the platform installs it itself. Then delete `~/.platformio/penv` and
+try a build with today's packages:
+
+```
+UV_EXCLUDE_NEWER=$(date -u +%Y-%m-%dT%H:%M:%SZ) uv run firmware/build.py
+```
+
+If it passes, move or remove `EXCLUDE_NEWER`. If it fails, delete
+`~/.platformio/penv` again, or the next pinned build fails too.
+
 ## Test
 
 ```
