@@ -163,6 +163,58 @@ All five pads are wired. None is left disconnected.
   edge, the 6V8 TVS diode below it, the "- +" pads below the module, and a
   gold mounting pad in each corner.
 
+## The test benches
+
+These two drawings record what is wired on the bench, antennas included, as
+of 2026-12-24. They are not extra hook-ups to copy: the sections above are.
+
+Each bench has one active helical antenna (L1, L2 and L5) feeding a 4-way
+splitter. The antenna gets its supply through the splitter from whichever
+receiver is on RF1+DC, so every receiver on that splitter loses its signal
+when that one is off.
+
+### The ESP32 nodes
+
+![The ESP32 GPS bench](images/bench-esp32.svg)
+
+| Splitter port | Node | Receiver |
+|---|---|---|
+| RF1+DC, powers the antenna | `esp32-gps-lc29h` | Quectel LC29H(AA) |
+| RF2 | `esp32-gps-max-m10s` | u-blox MAX-M10S |
+| RF3 | `esp32-gps-gt-u7` | u-blox 7 (GT-U7) |
+| RF4 | none | |
+
+> [!WARNING]
+> The LC29H's two divider resistors are **not fitted** on this bench yet, so
+> GPIO4 drives R1 at 3.3 V, above its 3.08 V maximum. See
+> [Quectel LC29H(AA) board](#quectel-lc29haa-board).
+
+### rpiz-gps's own receivers
+
+![rpiz-gps and its two LC29H(AA) receivers](images/bench-rpiz-gps.svg)
+
+rpiz-gps, a Raspberry Pi Zero W, hosts the three ESP32 nodes over USB and has
+two more LC29H(AA) boards on its header. They have their own splitter and
+antenna.
+
+| Board | Splitter port | V | G | R1 | T1 | P |
+|---|---|---|---|---|---|---|
+| A, sets the Pi's clock | first (RF1+DC), powers the antenna | 2 | 6 | 8 (GPIO14) | 10 (GPIO15) | 12 (GPIO18) |
+| B | second (RF2) | 4 | 14 | 22 (GPIO25), through 1 kΩ | 16 (GPIO23) | 18 (GPIO24) |
+
+The numbers are header pins. T2 and R2 are not connected on either board.
+
+* **The ports were tested** on 2026-12-24: with the second connector's lead
+  off, board B lost its fix and board A kept its own. This splitter's model and
+  port names are not recorded, so RF1+DC and RF2 are taken from the other one.
+* **R1, T1 and P were seen working** on both boards on 2026-12-24. The V and G
+  pins are as recorded, not checked directly.
+* **Board A's R1 has no resistor recorded.** GPIO14 drives 3.3 V, above R1's
+  3.08 V maximum, so it needs one in line or R1 left off. Board B's 1 kΩ has
+  not been checked on the board itself.
+* **The colours mark signals.** They may not be the real wire colours, and
+  they differ from the ESP32 drawings.
+
 ## Where this comes from
 
 | Fact | Source | Checked on an ESP32? |
@@ -177,6 +229,9 @@ All five pads are wired. None is left disconnected.
 | LC29H 5 V supply, 2.8 V UART1, 1.8 V UART2 | ten64 wiring page `lc29h-wiring.html`; the module answered at 115200 baud on a Pi Zero W | no |
 | LEA-M8T J2 pinout (2 x 4) and pin 1 | the reverse-engineered WD22UGRC schematic and component layout (`wd22ugrc-lea-m8t-schematic.pdf`, 2025-05-19) | no, and the card has never been powered |
 | LEA-M8T card layout | photos of both sides of the two cards, 2026-09-27, and the component layout | no |
+| ESP32 bench: splitter ports, antenna, wire colours, divider not fitted | its owner, 2026-12-24 | yes, as wired on the bench |
+| rpiz-gps: header pins of its two LC29H(AA) boards | its owner's wiring page, 2026-09-29, and reads of the Pi on 2026-12-24 | not an ESP32 |
+| Only RF1 of a splitter passes DC | product pages of two splitters with the same port layout; no data sheet found for the WGF-4-1100/1700-SMA | no |
 | GPIO2, GPIO8, GPIO9 are boot straps | the pin rules in esp32-to-433mhz | no |
 
 ## Regenerating the drawings
@@ -184,7 +239,9 @@ All five pads are wired. None is left disconnected.
 ```
 uv run scripts/draw_pinout.py
 uv run scripts/draw_wiring.py
+uv run scripts/draw_bench.py
 ```
 
-The wiring data is in `scripts/gps_modules.py`. CI regenerates every drawing
+The wiring data is in `scripts/gps_modules.py`, and what is on which antenna
+port is at the top of `scripts/draw_bench.py`. CI regenerates every drawing
 and fails if the result differs from what is committed.
